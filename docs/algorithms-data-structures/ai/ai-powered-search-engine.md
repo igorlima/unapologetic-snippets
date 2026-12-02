@@ -9,6 +9,12 @@ permalink: /docs/algorithms-and-data-structures/ai/search-engine
 
 - [go back]({% link docs/algorithms-data-structures/ai/index.md %})
 
+Search is a core primitive for AI systems. Frontier models grow more capable by the month,
+but they still need access to fresh, accurate, and well-curated knowledge from the wider
+world. Search is the primary way that AI systems tap into that knowledge, and thus a
+foundational component of any product that needs to draw conclusions, take actions, and
+perform real-world work.
+
 - LlamaIndex Use cases: Good for tasks that require text search and retrieval, like information retrieval or content discovery Features: Excels in data indexing and language model enhancement Connectors: Provides connectors to access data from databases, external APIs, or other datasets
   - Ease of Search: Large chunks of data are harder to search over. Splitting data into smaller chunks therefore helps in better indexation.
   - Context Window Size: LLMs allow only a finite number of tokens in prompts and completions. The context therefore cannot be larger than what the context window permits.
