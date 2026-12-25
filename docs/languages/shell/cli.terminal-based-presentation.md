@@ -19,6 +19,7 @@ __[back]({% link docs/languages/shell/cli.md %})__
   - For ASCII diagrams, see: [^1]
     - [PlantUML](#plant-uml) for sequence diagrams
     - [Graph::Easy](#graph-easy) for component diagrams
+    - [Mermaid ASCII](#mermaid-ascii) for rendering Mermaid diagrams
   <hr>
   <!-- Diagram Tools -->
   </details>
@@ -325,6 +326,32 @@ Enjoy creating and sharing presentations easily on the terminal!
   <hr>
   <!-- PlantUML: a CLI Tool for Rendering diagrams -->
   </details>
+
+- <details markdown="block"><summary> Mermaid ASCII: render mermaid graphs in your terminal </summary>
+  
+  <a id="mermaid-ascii"></a>
+  If you want to render Mermaid diagrams like flowcharts and sequence diagrams without having to lean on the JavaScript ecosystem.
+
+  You can use it on a web interface to render them interactively:
+  - [webpage](https://mermaid-ascii.art/)
+    - [github link](https://github.com/AlexanderGrooff/mermaid-ascii)
+
+  Or you can render graphs directly from the command line:
+  ```sh
+  # Get the latest release
+  curl -s https://api.github.com/repos/AlexanderGrooff/mermaid-ascii/releases/latest | grep "browser_download_url.*mermaid-ascii" | grep "$(uname)_$(uname -m)" | cut -d: -f2,3 | tr -d \" | wget -qi -
+  # Unzip it
+  tar xvzf mermaid-ascii_*.tar.gz
+  ./mermaid-ascii --help
+  ```
+  ```sh
+  # https://github.com/AlexanderGrooff/mermaid-ascii
+  git clone
+  cd mermaid-ascii
+  go build
+  mermaid-ascii --help
+  ```
+
 
 ----
 

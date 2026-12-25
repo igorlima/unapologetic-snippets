@@ -89,6 +89,182 @@ function encode(text = {}) {
 '
 ```
 
+## driving Node.js debug sessions from the terminal
+
+This approach is useful to reuse the same debugging commands across multiple
+sessions. By storing the watch commands in a reusable shell variable, you can
+apply the same debugging setup to each session without retyping the commands
+every time. This is especially helpful when repeatedly inspecting the same
+variables while testing different inputs or execution paths.
+
+The built-in debugger accepts commands at the `debug>` prompt. Use `watch()` to
+track expressions whenever execution pauses, `unwatch()` to stop tracking an
+expression, and `exec()` to evaluate an expression without entering the REPL.
+Commands such as `cont` continue execution until the next breakpoint or
+`debugger` statement.
+
+```sh
+# Use `unwatch('myVar')` to stop tracking it.
+# Run `exec('myVar')` or `exec('myArray.length')` directly from `debug>` to check values without entering the REPL.
+(cat <<'EOF'; cat -) | node inspect app.js
+watch('myVar')
+watch('otherVar')
+EOF
+```
+
+The debugger can also be initialized after it has started. Reading from
+`/dev/tty` keeps the terminal interactive after the initial commands are sent.
+The delay gives `node inspect` time to start before it receives the commands.
+The longer delay can be useful on slower hosts, such as an Oracle Cloud Free Tier instance.
+
+```sh
+setup_debug() {
+  # The delay may need to be increased on slower hosts.
+  sleep 2.0
+  cat <<'EOF'
+watch('myVar')
+watch('otherVar')
+EOF
+  cat < /dev/tty
+}
+
+setup_debug | node inspect app.js
+```
+
+For a reusable command list, store the debugger commands in a shell variable
+and send them after a short delay:
+
+```sh
+WATCH_CMDS="
+watch('myVar')
+watch('otherVar')
+breakpoints
+"
+# the delay may need to be increased on slower hosts.
+(sleep 1.0; printf "%s\n" "$WATCH_CMDS"; cat -) | node inspect app.js
+```
+
+The same approach works with an inline script. This example stops at
+`debugger`, watches the function arguments, and continues through each call:
+
+```sh
+# Use `unwatch('myVar')` to stop tracking it.
+# Run `exec('myVar')` or `exec('myArray.length')` directly from `debug>` to check values without entering the REPL.
+(sleep 1
+cat <<'EOF'
+watch('nums')
+watch('target')
+cont
+EOF
+cat < /dev/tty; ) | node inspect -i -e '
+function fooBar(nums, target) {
+  debugger
+  return nums.length === target;
+}
+fooBar([1, 2, 3, 4], 5)
+fooBar([2, 6, 4], 1)
+fooBar([2, 6, 4, 7], 0)
+'
+```
+
+<details markdown="block">
+  <summary>
+    more command-line debugger controls
+  </summary>
+
+### controlling execution flow
+
+Send these commands at the `debug>` prompt:
+
+```text
+next       # execute the next line without entering a function
+step       # step into the current function call
+out        # step out of the current function
+cont       # continue until the next breakpoint or debugger statement
+pause      # pause a running program
+```
+
+### inspecting the current context
+
+```text
+backtrace  # show the current call stack
+list(10)   # show ten source lines around the current location
+repl       # enter the debug REPL
+exec('user.id')
+exec('items.length')
+```
+
+`exec()` evaluates one expression while keeping the debugger command prompt
+available. Use `repl` when several related expressions need to be evaluated.
+
+### managing breakpoints
+
+Breakpoints can be set by file and line, by function name, or on the current
+line:
+
+```text
+setBreakpoint('app.js', 12)
+setBreakpoint('processOrder()')
+setBreakpoint()
+breakpoints
+clearBreakpoint('app.js', 12)
+```
+
+The short aliases `sb()` and `cb()` can be used for `setBreakpoint()` and
+`clearBreakpoint()`.
+
+### watching complex expressions
+
+Watch expressions are evaluated whenever execution pauses:
+
+```text
+watch('user.id')
+watch('items.length')
+watch('JSON.stringify(response)')
+watchers
+unwatch('items.length')
+```
+
+Watching a serialized object can be useful for small values, but inspecting
+large or mutable objects with `exec()` is usually easier to read.
+
+### capturing a debugging transcript
+
+Pipe scripted commands into the debugger and save both debugger output and
+application output:
+
+```sh
+{
+  printf "watch('value')\n"
+  printf "cont\n"
+  cat
+} | node inspect app.js 2>&1 | tee debug.log
+```
+
+### stdin and interactive sessions
+
+When commands are piped into `node inspect`, standard input is no longer the
+terminal. Use `cat < /dev/tty` when the session must return to an interactive
+prompt after scripted commands:
+
+```sh
+{
+  sleep 1
+  printf "watch('value')\n"
+  printf "cont\n"
+  cat < /dev/tty
+} | node inspect app.js
+```
+
+The startup delay prevents commands from arriving before `node inspect` is
+ready. A command stream that reaches EOF may end the interactive session, so
+keep `cat < /dev/tty` at the end when more commands are needed manually.
+
+
+----
+
+</details>
+
 ## how to monitor the memory usage of Node.js?
 
 ```js
