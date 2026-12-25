@@ -6,6 +6,9 @@ nav_order: 99
 
 [Return to main website]({{site.baseurl}}/).
 
+> "Scheduled, then forgotten. A backup you have to remember to run isn’t a backup - it’s a chore you’ll eventually skip."
+- a classic truth in system administration and personal productivity - __Fri, Dec 04, 2026__
+
 > “So much complexity in software comes from trying to make one thing do two things.”
 - _by Ryan Singer_ - __Thu, Oct 09, 2025__
 
